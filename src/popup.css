@@ -1,0 +1,175 @@
+/* Silkguard popup. Segmented tabs, switches and springs adapted from
+   designbookmark.com/motion. Camel Caravan Dusk by ASCII Magic (MIT). */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;
+  src:url(../fonts/inter-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;
+  src:url(../fonts/inter-cyrillic.woff2) format("woff2");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+
+:root{
+  color-scheme:dark;
+  --bg:#000;
+  --text:#fff;
+  --muted:#a2a2a7;
+  --surface:#262626;
+  --line:#ffffff21;
+  --fill-2:#ffffff17;
+  --fill-3:#ffffff24;
+  --white:#fff;
+  --green:#34d17a;
+  --green-text:#3ce085;
+  --on-green:#04140a;
+  --inverse:#fff;
+  --on-inverse:#000;
+  --red:#ff5a5f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);scrollbar-width:none}
+body{
+  width:400px;
+  color:var(--text);
+  font:13px/1.45 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled,.ts-row:has(:disabled){cursor:not-allowed}
+:focus-visible{outline:2px solid #589dea;outline-offset:2px}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stage{position:relative;user-select:none}
+.page{display:flex;flex-direction:column;height:600px;--gutter:24px}
+.page>.stage,.head{flex:none}
+#views{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  scroll-padding:10px 0;
+}
+.view{padding:14px var(--gutter) 16px}
+#view-0{padding-block:8px 4px}
+#view-2{padding-bottom:4px}
+#nav,.view{width:400px}
+
+/* The artwork extends beyond the frame. Never scroll it when focusing power. */
+.hero-stage{height:162px;overflow:clip;color:var(--white)}
+.art{width:100%;margin-top:-51px;mask-image:linear-gradient(#000 73%,transparent 99%)}
+.art pre{font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.art canvas{display:block}
+.brand{position:absolute;top:17px;left:17px;font-size:15px;font-weight:670;letter-spacing:-.03em;text-shadow:0 1px 5px #000,0 1px 12px #000}
+.brand span{margin-left:2px;font-size:11px;letter-spacing:0;font-weight:500;color:#ebebf5cc}
+.power{
+  position:absolute;left:50%;top:14px;z-index:5;width:78px;height:78px;margin-left:-39px;
+  display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:var(--fill-2);color:var(--white);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);will-change:transform;
+  box-shadow:0 0 0 8px rgba(52,209,122,var(--glow,0)),0 10px 40px rgba(52,209,122,calc(var(--glow,0)*3));
+}
+.power svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.head{text-align:center;padding:0 10px 13px}
+.status{display:flex;align-items:center;justify-content:center;gap:9px;font-size:19px;line-height:26px;font-weight:620;letter-spacing:-.025em}
+.badge-dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+body.off .badge-dot{background:var(--red)}
+.sg-cap{margin-top:3px;line-height:18px;min-height:18px;color:var(--muted)}
+.sg-cw{display:block;will-change:transform,opacity,filter}
+
+/* Segmented control */
+#nav{padding:0 var(--gutter)}
+.sg-seg{position:relative;display:flex;padding:4px;border-radius:16px;background:var(--surface);overflow:clip}
+.sg-seg button{position:relative;z-index:1;flex:1;min-width:0;height:38px;border-radius:12px;font-size:14px;font-weight:520;color:var(--muted);transition:color .25s}
+.sg-seg button[aria-selected="true"]{color:var(--on-inverse)}
+.sg-seg button[aria-selected="false"]:hover{color:var(--text)}
+.sg-hl{position:absolute;left:0;top:4px;height:38px;border-radius:12px;background:var(--inverse);will-change:transform}
+
+/* Example site and progress animation */
+.current-site,.log-top{display:flex;align-items:center;gap:10px;min-height:34px}
+.current-site>.icon{color:var(--muted)}
+#site-name,#site-host{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#site-name{flex:1;font-size:15px;font-weight:570;letter-spacing:-.015em}
+#site-link,#settings-link{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:5px;
+  padding:0 12px;min-height:34px;border-radius:12px;background:var(--fill-2);
+  font-weight:550;transition:background .15s;
+}
+#site-link{padding-right:8px}
+#site-link .icon{width:16px;height:16px;stroke-width:2}
+#settings-link{color:var(--green-text)}
+#site-link:hover,#settings-link:hover{background:var(--fill-3)}
+#progress{margin-top:10px;padding:0 1px}
+.sp-track{position:relative;height:30px;margin:0 34px}
+.sp-track::before,.sp-bar{position:absolute;left:0;top:13px;height:3px;border-radius:2px}
+.sp-track::before{content:"";right:0;background:var(--line)}
+.sp-bar{background:var(--green);will-change:width}
+.sp-dots{position:absolute;inset:0}
+.sp-dot{position:absolute;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:600;will-change:transform}
+.sp-dot b{position:absolute;font-weight:inherit}
+.sp-dot svg{position:absolute;width:16px;height:16px;fill:none;stroke:var(--on-green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sp-names{position:relative;height:18px;margin:4px 34px 10px}
+.sp-names span{position:absolute;top:0;transform:translateX(-50%);font-size:12px;color:var(--muted);transition:color .3s}
+.sp-names span.on{color:var(--text)}
+.ls{
+  position:relative;display:block;width:100%;height:48px;border-radius:15px;
+  background:var(--inverse);color:var(--on-inverse);overflow:hidden;
+  font-size:15px;font-weight:600;letter-spacing:-.01em;
+}
+.ls:enabled:not([aria-disabled]):hover{filter:brightness(.92)}
+.ls-txt,.ls-done{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ls-done{color:var(--on-green);opacity:0}
+.ls-done b{font-weight:inherit}
+.ls-done svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ls-spin{
+  position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(0,0,0,0) 0 10%,var(--on-inverse) 85%,rgba(0,0,0,0) 85%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 68%,#000 72%);mask:radial-gradient(circle closest-side,transparent 68%,#000 72%);
+  opacity:0;will-change:transform,opacity;
+}
+.ls[aria-disabled]{cursor:default}
+.ls[aria-busy]{cursor:progress}
+.ls[aria-disabled] .ls-txt{opacity:0}
+.ls[aria-busy] .ls-spin{opacity:1;animation:spin .72s linear infinite}
+.ls[aria-disabled]:not([aria-busy]){background:var(--green)}
+.ls[aria-disabled]:not([aria-busy]) .ls-done{opacity:1;animation:appear .24s ease-out}
+.ls[aria-disabled]:not([aria-busy]) .ls-done path{stroke-dasharray:22;animation:check .35s ease-out}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+@keyframes check{from{stroke-dashoffset:22}}
+body.off .ts,body.off .sp{opacity:.55}
+.demo-note{text-align:center;color:var(--muted);font-size:12px;margin:6px 0 8px;line-height:18px}
+#site-empty,#shield-count,.note{color:var(--muted);font-size:13px;line-height:1.55;margin-top:4px}
+.info,.log-top{display:flex;align-items:center;justify-content:space-between}
+.info{border-top:1px solid var(--line);padding-top:12px}
+.info b,.log h2{font-size:15px;letter-spacing:-.02em;font-weight:600}
+#site-host{color:var(--muted);font-size:13px}
+
+/* Shields */
+.ts-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 0;cursor:pointer}
+.ts-row+.ts-row{border-top:1px solid var(--line)}
+.ts-row>.icon{color:var(--muted)}
+.ts-row:hover>.icon{color:var(--text)}
+.ts-row>span{flex:1;min-width:0}
+.ts-row b{display:block;font-size:14px;font-weight:560}
+.ts-row span span{display:block;font-size:12px;color:var(--muted)}
+.ts-sw{position:relative;width:52px;height:32px;flex:none;border-radius:16px;background:var(--fill-3)}
+.ts-sw i{position:absolute;left:3px;top:3px;height:26px;width:26px;border-radius:13px;background:var(--white);will-change:transform,width}
+/* Leave the intrinsic popup size intact during Chrome's initial sizing pass. */
+@media(min-width:240px) and (max-width:399px){
+  body,#nav,.view{width:100vw}
+  .page{--gutter:16px}
+  .art{position:absolute;top:0;left:50%;width:400px;transform:translateX(-50%)}
+  .brand span{display:none}
+  .sg-seg button,.sg-cap{font-size:12px}
+  .ts-row{gap:9px}
+}
+@media(max-width:342px){
+  .ts-row>.icon{display:none}
+  #settings-link,#site-link{font-size:12px;padding:0 8px}
+  .sp-names,.sp-track{margin-inline:25px}
+}
+@media(min-width:240px) and (max-width:299px){
+  .brand{left:10px;font-size:13px}
+  .sg-seg button{flex:1 0 auto;padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
